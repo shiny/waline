@@ -1,0 +1,54 @@
+# Name of your application. Used to uniquely configure containers.
+service: waline
+
+# Name of the container image.
+image: tealight/waline
+
+# Deploy to these servers.
+servers:
+  web:
+    - 37.221.193.95
+
+# Enable SSL auto certification via Let's Encrypt.
+proxy:
+  ssl: true
+  host: comments.meettea.com
+  app_port: 8360
+  healthcheck:
+    path: /
+
+# Credentials for your image host.
+registry:
+  server: registry.u301.com
+  username: deploy
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Configure builder setup.
+builder:
+  arch: amd64
+  remote: ssh://root@us-east-x.u301.com
+
+# Use a persistent storage volume.
+volumes:
+  - "waline-data:/app/data"
+
+env:
+  clear:
+    TZ: 'Asia/Shanghai'
+    SITE_NAME: 'MEETTEA'
+    SITE_URL: 'https://meettea.com'
+    SECURE_DOMAINS: 'meettea.com,www.meettea.com,comments.meettea.com'
+    AUTHOR_EMAIL: 'shiny@meettea.com'
+    PG_DB: waline
+    PG_USER: waline
+    PG_HOST: 37.221.193.95
+    PG_PORT: 5432
+    SMTP_SERVICE: Resend
+    SMTP_USER: resend
+    SENDER_NAME: 'MEETTEA博客'
+    SENDER_EMAIL: noreply@comments.meettea.com
+  secret:
+    - JWT_TOKEN
+    - PG_PASSWORD
+    - SMTP_PASS
