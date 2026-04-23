@@ -11,6 +11,8 @@ RUN npm install --omit=dev --silent @waline/vercel@1.39.3
 
 # Overlay local patches on top of the installed package.
 COPY packages/server/src/logic/base.js node_modules/@waline/vercel/src/logic/base.js
+COPY packages/server/src/config/middleware.js node_modules/@waline/vercel/src/config/middleware.js
+COPY packages/server/src/middleware/cf-real-ip.js node_modules/@waline/vercel/src/middleware/cf-real-ip.js
 
 FROM node:lts-slim
 WORKDIR /app

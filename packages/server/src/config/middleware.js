@@ -9,6 +9,9 @@ const isAliyunFC = think.env === 'aliyun-fc' || Boolean(process.env.FC_RUNTIME_V
 
 module.exports = [
   {
+    handle: 'cf-real-ip',
+  },
+  {
     handle: 'fetch-oauth-service',
   },
   {
