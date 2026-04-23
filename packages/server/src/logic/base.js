@@ -38,22 +38,38 @@ module.exports = class BaseLogic extends think.Logic {
       return;
     }
 
-    const user = await this.modelInstance.select(
-      { objectId: userId, type: ['!=', 'banned'] },
-      {
-        field: [
-          'id',
-          'email',
-          'url',
-          'display_name',
-          'type',
-          'avatar',
-          '2fa',
-          'label',
-          ...this.ctx.state.oauthServices.map(({ name }) => name),
-        ],
-      },
-    );
+    // Legacy tokens issued before the JWT-subject fix signed `user.email`
+    // instead of `user.objectId`. On SQL storages where `objectId` is an
+    // integer column, passing an email into the query raises a type error
+    // (e.g. Postgres 22P02). Reject anything that obviously isn't an id so
+    // the request falls back to anonymous instead of 500ing.
+    if (userId.includes('@')) {
+      return;
+    }
+
+    let user;
+    try {
+      user = await this.modelInstance.select(
+        { objectId: userId, type: ['!=', 'banned'] },
+        {
+          field: [
+            'id',
+            'email',
+            'url',
+            'display_name',
+            'type',
+            'avatar',
+            '2fa',
+            'label',
+            ...this.ctx.state.oauthServices.map(({ name }) => name),
+          ],
+        },
+      );
+    } catch (err) {
+      think.logger.debug('User lookup from token failed, treating as anonymous:', err);
+
+      return;
+    }
 
     if (think.isEmpty(user)) {
       return;
